@@ -226,8 +226,8 @@
                                 </circle>
                             </svg>
                             <div class="position-absolute top-50 start-50 translate-middle">
-                                <h3 class="mb-0 fw-bold" id="previewProb">0<span class="fs-5 text-muted">%</span></h2>
-                                    <small class="text-muted d-block mt-n1" style="font-size: 11px;">PROBABILITY</small>
+                                <h3 class="mb-0 fw-bold" id="previewProb">0<span class="fs-5 text-muted">%</span></h3>
+                                <small class="text-muted d-block mt-n1" style="font-size: 11px;">PROBABILITY</small>
                             </div>
                         </div>
 
@@ -264,7 +264,7 @@
                 </div>
 
                 <div class="card shadow-lg dashboard-card border-0 position-relative overflow-hidden card-hover-glow cursor-pointer"
-                    onclick="window.location.href='{{ url_for('dashboard') }}'">
+                    onclick="window.location.href=`{{ url_for('dashboard') }}`">
                     <div class="position-absolute end-0 top-0 opacity-10 p-2">
                         <span class="material-symbols-outlined" style="font-size: 70px;">monitoring</span>
                     </div>

@@ -1,0 +1,10 @@
+Using TreeExplainer
+Traceback (most recent call last):
+  File "<string>", line 32, in <module>
+  File "D:\InsuranceFraudDetection\.venv\Lib\site-packages\shap\explainers\_tree.py", line 624, in shap_values
+    X, y, X_missing, flat_output, tree_limit, check_additivity = self._validate_inputs(
+                                                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\InsuranceFraudDetection\.venv\Lib\site-packages\shap\explainers\_tree.py", line 451, in _validate_inputs
+    X_missing = np.isnan(X, dtype=bool)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+numpy._core._exceptions._UFuncInputCastingError: Cannot cast ufunc 'isnan' input from dtype('O') to dtype('bool') with casting rule 'same_kind'

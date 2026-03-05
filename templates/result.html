@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fraud Prediction Result</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+
+<body data-bs-theme="dark" class="page-root">
+    <nav class="navbar navbar-expand-lg navbar-dark mb-2">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('home') }}">
+                <span class="material-symbols-outlined">verified_user</span>
+                Insurance Fraud Detection
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('home') }}">New Prediction</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container page-enter">
+        <div class="row justify-content-center g-4 slide-up">
+            <div class="col-lg-9">
+                <div class="card shadow-lg border-0 bg-glass card-hover-glow overflow-hidden">
+                    <div class="card-header bg-dark text-white py-2 px-3 border-bottom border-primary position-relative"
+                        style="border-width: 3px !important;">
+                        <h5 class="mb-0 d-flex align-items-center gap-2 tracking-wider">
+                            <span class="material-symbols-outlined fs-3 pulse-anim text-primary">monitoring</span>
+                            <span>Fraud Risk Assessment</span>
+                        </h5>
+                    </div>
+                    <div class="card-body p-3 px-4">
+                        <div class="row align-items-center mb-3 border-bottom border-light pb-3">
+                            <div
+                                class="col-md-5 text-center text-md-start mb-2 mb-md-0 d-flex flex-column justify-content-center">
+                                <p class="lead mb-2 text-muted text-uppercase tracking-wider small">Prediction Result
+                                </p>
+                                <h3 class="fw-bold mb-2 text-white letter-spacing-1" id="resultLabel">{{
+                                    result_label }}</h3>
+                                <p class="mb-2 text-muted text-uppercase small tracking-wider">Risk Level</p>
+                                <div class="d-inline-flex align-items-center pb-2">
+                                    <span class="badge fs-5 py-2 px-4 shadow-sm" id="risk-badge"
+                                        style="letter-spacing: 1px;">{{ risk_level }} RISK</span>
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                                <div
+                                    class="d-flex flex-column flex-sm-row align-items-center justify-content-center justify-content-md-end gap-3">
+                                    <div class="preview-ring-container position-relative"
+                                        style="width: 120px; height: 120px;">
+                                        <svg class="preview-ring w-100 h-100" viewBox="0 0 100 100"
+                                            style="transform: rotate(-90deg);">
+                                            <circle cx="50" cy="50" r="45" fill="none" class="ring-bg"
+                                                stroke="rgba(255,255,255,0.05)" stroke-width="8"></circle>
+                                            <circle id="finalRingProgress" cx="50" cy="50" r="45" fill="none"
+                                                stroke-width="8" stroke-linecap="round"
+                                                data-target="{{ '%.0f'|format(probability|float * 100) }}"
+                                                style="stroke-dasharray: 283; stroke-dashoffset: 283; transition: stroke-dashoffset 1.5s cubic-bezier(0.2, 0.8, 0.2, 1), stroke 1.5s;">
+                                            </circle>
+                                        </svg>
+                                        <div class="position-absolute top-50 start-50 translate-middle text-center">
+                                            <h3 class="mb-0 fw-bold text-white" id="finalProbText">0<span
+                                                    class="fs-5 text-muted">%</span></h3>
+                                            <small class="text-white-50 d-block mt-n1"
+                                                style="font-size: 11px; letter-spacing: 1px;">PROBABILITY</small>
+                                        </div>
+                                    </div>
+                                    <div class="w-100" style="max-width: 200px;">
+                                        <p
+                                            class="mb-2 text-muted small text-center text-sm-start text-uppercase tracking-wider">
+                                            Risk Spectrum</p>
+                                        <div class="risk-meter mt-0 bg-dark rounded-pill p-1 shadow-inner">
+                                            <div class="risk-meter-bar"
+                                                style="height: 10px; background: transparent; border: none; box-shadow: none;">
+                                                <div class="risk-meter-fill rounded-pill" id="finalMeter"
+                                                    data-prob="{{ probability }}"
+                                                    style="width: 0%; transition: width 1.5s cubic-bezier(0.2, 0.8, 0.2, 1), background 1.5s;">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between mt-2 small text-muted font-monospace"
+                                            style="font-size: 0.75rem;">
+                                            <span class="text-success opacity-75">LOW</span>
+                                            <span class="text-warning opacity-75">MED</span>
+                                            <span class="text-danger opacity-75">HIGH</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-lg-6">
+                                <h6 class="mb-3 d-flex align-items-center gap-2 text-white">
+                                    <span class="material-symbols-outlined text-info">manage_search</span>
+                                    Key Deciding Factors
+                                </h6>
+                                {% if top_features %}
+                                <div class="d-flex flex-column gap-2">
+                                    {% for f in top_features %}
+                                    <div
+                                        class="d-flex align-items-center justify-content-between p-2 rounded bg-dark border border-secondary border-opacity-25 feature-card card-hover-glow transition-all">
+                                        <div class="d-flex align-items-center gap-3">
+                                            {% if f.direction == 'increases' %}
+                                            <span
+                                                class="material-symbols-outlined text-danger bg-danger bg-opacity-10 p-2 rounded-circle fs-5">trending_up</span>
+                                            {% elif f.direction == 'decreases' %}
+                                            <span
+                                                class="material-symbols-outlined text-success bg-success bg-opacity-10 p-2 rounded-circle fs-5">trending_down</span>
+                                            {% else %}
+                                            <span
+                                                class="material-symbols-outlined text-secondary bg-secondary bg-opacity-10 p-2 rounded-circle fs-5">horizontal_rule</span>
+                                            {% endif %}
+                                            <span class="fw-semibold text-white-50 monospace-font"
+                                                style="font-family: monospace;">{{ f.name }}</span>
+                                        </div>
+                                        <span
+                                            class="badge {{ 'bg-danger' if f.direction == 'increases' else 'bg-success' if f.direction == 'decreases' else 'bg-secondary' }} bg-opacity-25 {{ 'text-danger' if f.direction == 'increases' else 'text-success' if f.direction == 'decreases' else 'text-secondary' }} border border-{{ 'danger' if f.direction == 'increases' else 'success' if f.direction == 'decreases' else 'secondary' }} border-opacity-50">
+                                            {{ '+' if f.shap_value > 0 else '' }}{{ '%.3f'|format(f.shap_value) }}
+                                        </span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <div
+                                    class="alert alert-dark border-secondary text-muted d-flex align-items-center gap-2">
+                                    <span class="material-symbols-outlined">info</span>
+                                    Detailed factor breakdown is not available for this record.
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-lg-6">
+                                <h6 class="mb-3 d-flex align-items-center gap-2 text-white">
+                                    <span class="material-symbols-outlined text-primary">bar_chart</span>
+                                    SHAP Impact Overview
+                                </h6>
+                                <div
+                                    class="bg-dark p-2 rounded border border-secondary border-opacity-25 shadow-sm overflow-hidden card-hover-glow">
+                                    <img src="{{ url_for('static', filename='plots/shap_output.png') }}"
+                                        alt="SHAP feature impact bar chart" class="img-fluid rounded w-100"
+                                        style="mix-blend-mode: screen; filter: brightness(1.2) contrast(1.1);" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            class="mt-3 d-flex flex-wrap justify-content-center gap-3 pt-3 border-top border-light border-opacity-10">
+                            <a href="{{ url_for('home') }}"
+                                class="btn btn-outline-primary rounded-pill px-4 py-2 d-inline-flex align-items-center gap-2 btn-glow text-white border-0">
+                                <span class="material-symbols-outlined fs-5">refresh</span>
+                                <span>Assess Another Claim</span>
+                            </a>
+                            <a href="{{ url_for('dashboard') }}"
+                                class="btn btn-dark rounded-pill px-4 py-2 d-inline-flex align-items-center gap-2 border border-secondary border-opacity-50 hover-bg-light transition-all">
+                                <span class="material-symbols-outlined fs-5">monitoring</span>
+                                <span>Insight Dashboard</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .bg-glass {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05) !important;
+        }
+
+        .card-hover-glow:hover {
+            transform: translateY(-3px);
+            border-color: rgba(0, 255, 255, 0.45) !important;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2), 0 0 35px rgba(0, 255, 255, 0.08) !important;
+        }
+
+        .tracking-wider {
+            letter-spacing: 0.05em;
+        }
+
+        .letter-spacing-1 {
+            letter-spacing: 1px;
+        }
+
+        .pulse-anim {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                text-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+            }
+
+            50% {
+                opacity: 0.6;
+                text-shadow: none;
+            }
+        }
+
+        .slide-up {
+            animation: slideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .shadow-inner {
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: rgba(56, 189, 248, 0.4) !important;
+            background-color: rgba(30, 41, 59, 0.8) !important;
+        }
+
+        .hover-bg-light:hover {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border-color: rgba(255, 255, 255, 0.2) !important;
+        }
+
+        .btn-glow {
+            background: linear-gradient(45deg, #1e3a8a, #0ea5e9);
+            box-shadow: 0 4px 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 8px 25px rgba(0, 255, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .text-light-50 {
+            color: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+
+    <script>
+        (function () {
+            setTimeout(() => {
+                const meterFill = document.getElementById("finalMeter");
+                const prob = parseFloat(meterFill.dataset.prob || "0");
+                const badge = document.getElementById("risk-badge");
+                const ringProg = document.getElementById("finalRingProgress");
+                const probText = document.getElementById("finalProbText");
+
+                const pct = Math.max(0, Math.min(1, prob)) * 100;
+                const targetProb = Math.round(pct);
+
+                // Set styles based on risk
+                if (prob >= 0.7) {
+                    meterFill.style.background = 'linear-gradient(90deg, #9f1239, #dc143c)';
+                    ringProg.style.stroke = '#dc143c';
+                    badge.className = 'badge fs-5 py-2 px-4 shadow-sm bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50';
+                } else if (prob >= 0.4) {
+                    meterFill.style.background = 'linear-gradient(90deg, #facc15, #f59e0b)';
+                    ringProg.style.stroke = 'var(--bs-warning)';
+                    badge.className = 'badge fs-5 py-2 px-4 shadow-sm bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50';
+                } else {
+                    meterFill.style.background = 'linear-gradient(90deg, #059669, #10b981)';
+                    ringProg.style.stroke = '#10b981';
+                    badge.className = 'badge fs-5 py-2 px-4 shadow-sm bg-success bg-opacity-25 text-success border border-success border-opacity-50';
+                }
+
+                // Animate Meter
+                meterFill.style.width = targetProb + "%";
+
+                // Animate Ring
+                let offset = 283 - (targetProb / 100) * 283;
+                ringProg.style.strokeDashoffset = offset;
+
+                // Animate Counter text
+                let start = 0;
+                let duration = 1500;
+                let startTime = null;
+
+                function step(timestamp) {
+                    if (!startTime) startTime = timestamp;
+                    let progress = Math.min((timestamp - startTime) / duration, 1);
+                    // use ease-out cubic
+                    let easeOut = 1 - Math.pow(1 - progress, 3);
+                    let current = Math.floor(easeOut * targetProb);
+
+                    probText.innerHTML = current + '<span class="fs-4 text-muted">%</span>';
+
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    } else {
+                        probText.innerHTML = targetProb + '<span class="fs-4 text-muted">%</span>';
+                    }
+                }
+                window.requestAnimationFrame(step);
+            }, 100); // slight delay to allow rendering and trigger CSS transitions
+        })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

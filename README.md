@@ -61,40 +61,152 @@ The best model is selected based on F1-score (with ROC-AUC as tiebreaker) and sa
 
 The decision threshold was optimized using 5-fold cross-validation to maximize F1-score. The optimal threshold (0.28) increased fraud recall from 0.79 to 0.89 while maintaining acceptable precision (0.79).
 
-## Setup & Usage
+## 🚀 Step-by-Step Installation & Setup Guide
 
-1. **Create and activate a virtual environment (recommended)**.
-2. Install dependencies:
+Follow these steps to clone, set up, and run the project on your local machine.
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+### Prerequisites
 
-3. Add your dataset to `data/insurance_claims.csv` following the schema above.
+Make sure you have the following installed before you begin:
 
-4. Train and evaluate models, generate plots, and save the best model:
+| Tool       | Version   | Download Link                                  |
+| ---------- | --------- | ---------------------------------------------- |
+| **Python** | 3.9 – 3.12 | [python.org/downloads](https://www.python.org/downloads/) |
+| **Git**    | Any       | [git-scm.com](https://git-scm.com/)           |
+| **pip**    | (bundled with Python) | —                                   |
 
-   ```bash
-   python train_model.py
-   ```
+> **Tip:** During the Python installer on Windows, check **"Add Python to PATH"** so you can run `python` from any terminal.
 
-   This will:
-   - Generate EDA plots in `static/plots/`
-   - Train multiple models and compute metrics
-   - Save the best model to `models/fraud_model.pkl`
+---
 
-5. Run the Flask app:
+### Step 1 – Clone the Repository
 
-   ```bash
-   python app.py
-   ```
+Open a terminal (Command Prompt, PowerShell, or Terminal on macOS/Linux) and run:
 
-6. Open `http://localhost:5000` in your browser:
-   - Home page: submit claim details and get fraud risk prediction
-   - `/dashboard`: view fraud vs non-fraud distribution, fraud by policy type, and claim amount stats
+```bash
+git clone https://github.com/Ajaysinxh7/Insurance-Fraud-Detection.git
+cd Insurance-Fraud-Detection
+```
 
-## Notes & Extensions
+---
+
+### Step 2 – Create a Virtual Environment
+
+A virtual environment keeps project dependencies isolated from your system Python.
+
+**Windows (PowerShell / CMD):**
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+**macOS / Linux:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+> After activation you should see `(.venv)` at the start of your terminal prompt.
+
+---
+
+### Step 3 – Install Dependencies
+
+With the virtual environment activated, install all required packages:
+
+```bash
+pip install -r requirements.txt
+```
+
+This installs Flask, pandas, scikit-learn, XGBoost, SHAP, and other libraries listed in `requirements.txt`.
+
+---
+
+### Step 4 – Add Your Dataset
+
+Place your insurance claims CSV file at:
+
+```
+data/insurance_claims.csv
+```
+
+> Create the `data/` folder if it doesn't exist:
+> ```bash
+> mkdir data
+> ```
+
+The CSV must include the columns listed in the [Dataset Requirements](#dataset-requirements) section above.
+
+---
+
+### Step 5 – Train the Model
+
+Run the training script to preprocess data, train multiple models, and save the best one:
+
+```bash
+python train_model.py
+```
+
+**What this does:**
+- Generates EDA plots in `static/plots/`
+- Trains Logistic Regression, Random Forest, Gradient Boosting, and XGBoost models
+- Evaluates all models and selects the best one based on F1-score
+- Saves the winning model pipeline to `models/fraud_model.pkl`
+- Saves the optimized decision threshold to `models/optimal_threshold.pkl`
+
+> ⏱️ Training may take a few minutes depending on dataset size and your hardware.
+
+---
+
+### Step 6 – Run the Flask Application
+
+Start the web server:
+
+```bash
+python app.py
+```
+
+You should see output similar to:
+
+```
+ * Serving Flask app 'app'
+ * Debug mode: on
+ * Running on http://127.0.0.1:5000
+```
+
+---
+
+### Step 7 – Open the App in Your Browser
+
+Navigate to the following URLs:
+
+| Page          | URL                            | Description                                                  |
+| ------------- | ------------------------------ | ------------------------------------------------------------ |
+| **Home**      | http://localhost:5000          | Submit claim details and get a fraud risk prediction          |
+| **Dashboard** | http://localhost:5000/dashboard | View fraud distribution charts, policy-type breakdowns, and claim amount statistics |
+
+---
+
+### Step 8 – Stop the Server
+
+Press `Ctrl + C` in the terminal to stop the Flask development server.
+
+---
+
+## 🔧 Troubleshooting
+
+| Problem                                         | Solution                                                                                                                  |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `ModuleNotFoundError: No module named 'pandas'`  | Make sure your virtual environment is **activated** before running `pip install -r requirements.txt` and `python app.py`.  |
+| `FileNotFoundError: .../fraud_model.pkl`          | You need to train the model first — run `python train_model.py`.                                                          |
+| `FileNotFoundError: .../insurance_claims.csv`     | Place your dataset CSV at `data/insurance_claims.csv`.                                                                    |
+| `python` command not found                        | Use `python3` instead (common on macOS/Linux), or add Python to your system PATH.                                         |
+| Port 5000 already in use                          | Set a different port: `set PORT=8080 && python app.py` (Windows) or `PORT=8080 python app.py` (macOS/Linux).              |
+
+---
+
+## 📝 Notes & Extensions
 
 - For deeper explainability (e.g. SHAP values) or model retraining flows, extend `train_model.py` and add new routes/templates as needed.
 - For batch predictions, you can add a CSV upload form that reads records into a DataFrame, applies the loaded model, and returns results for download.
-
+- To deploy to production, consider using **Gunicorn** (already in `requirements.txt`) behind a reverse proxy like Nginx.
